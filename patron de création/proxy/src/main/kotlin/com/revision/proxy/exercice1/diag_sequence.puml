@@ -1,0 +1,44 @@
+@startuml
+
+participant Galerie
+participant ProxyImage
+participant ImageHauteDefinition
+
+Galerie -> ProxyImage ** : ProxyImage(nomFichier)
+
+Galerie -> ProxyImage : nomFichier()
+activate ProxyImage
+ProxyImage --> Galerie : nomFichier
+deactivate ProxyImage
+Galerie -> ProxyImage : afficher()
+
+activate ProxyImage
+
+    alt [image == null]
+      ProxyImage -> ImageHauteDefinition ** : ImageHauteDefinition(nomFichier)
+      activate ImageHauteDefinition
+      ImageHauteDefinition -> ImageHauteDefinition : Chargement de nomFichier\nnombreChargements++
+      deactivate ImageHauteDefinition
+    end
+
+ProxyImage -> ImageHauteDefinition : afficher()
+activate ImageHauteDefinition
+ImageHauteDefinition --> ProxyImage
+deactivate ImageHauteDefinition
+
+ProxyImage --> Galerie
+deactivate ProxyImage
+
+Galerie -> ProxyImage : afficher()
+activate ProxyImage
+
+ProxyImage -> ImageHauteDefinition : afficher()
+activate ImageHauteDefinition
+
+ImageHauteDefinition --> ProxyImage
+deactivate ImageHauteDefinition
+
+ProxyImage --> Galerie
+deactivate ProxyImage
+
+@enduml

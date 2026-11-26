@@ -1,0 +1,88 @@
+@startuml
+
+interface FabriqueTheme <<AbstractFactory>> {
+    + creerBouton() : Bouton
+    + creerCaseACocher() : CaseACocher
+    + creerChampTexte() : ChampTexte
+}
+
+class FabriqueClair <<ConcreteFactory>> {
+    + creerBouton() : Bouton
+    + creerCaseACocher() : CaseACocher
+    + creerChampTexte() : ChampTexte
+}
+
+class FabriqueSombre <<ConcreteFactory>> {
+    + creerBouton() : Bouton
+    + creerCaseACocher() : CaseACocher
+    + creerChampTexte() : ChampTexte
+}
+
+interface Bouton <<AbstractProduct>> {
+    + afficher() : String
+}
+
+class BoutonClair <<ConcreteProduct>> {
+    + afficher() : String
+}
+
+class BoutonSombre <<ConcreteProduct>> {
+    + afficher() : String
+}
+
+interface CaseACocher <<AbstractProduct>> {
+    + afficher() : String
+}
+
+class CaseACocherClair <<ConcreteProduct>> {
+    + afficher() : String
+}
+
+class CaseACocherSombre <<ConcreteProduct>> {
+    + afficher() : String
+}
+
+interface ChampTexte <<AbstractProduct>> {
+    + afficher() : String
+}
+
+class ChampTexteClair <<ConcreteProduct>> {
+    + afficher() : String
+}
+
+class ChampTexteSombre <<ConcreteProduct>> {
+    + afficher() : String
+}
+
+class Fenetre <<Client>> {
+    - bouton : Bouton
+    - caseACocher : CaseACocher
+    - champTexte : ChampTexte
+    + Fenetre(fabrique : FabriqueTheme)
+    + afficher() : String
+}
+
+FabriqueClair ..|> FabriqueTheme
+FabriqueSombre ..|> FabriqueTheme
+
+BoutonClair ..|> Bouton
+BoutonSombre ..|> Bouton
+CaseACocherClair ..|> CaseACocher
+CaseACocherSombre ..|> CaseACocher
+ChampTexteClair ..|> ChampTexte
+ChampTexteSombre ..|> ChampTexte
+
+FabriqueClair ..> BoutonClair : <<create>>
+FabriqueClair ..> CaseACocherClair : <<create>>
+FabriqueClair ..> ChampTexteClair : <<create>>
+
+FabriqueSombre ..> BoutonSombre : <<create>>
+FabriqueSombre ..> CaseACocherSombre : <<create>>
+FabriqueSombre ..> ChampTexteSombre : <<create>>
+
+Fenetre ..> FabriqueTheme : utilise
+Fenetre --> "1" Bouton
+Fenetre --> "1" CaseACocher
+Fenetre --> "1" ChampTexte
+
+@enduml

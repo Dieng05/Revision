@@ -1,0 +1,58 @@
+@startuml
+
+actor Client
+participant "journal : ServiceMeteoJournalise" as J
+participant "proxy : ProxyMeteo" as P
+participant "horloge : Horloge" as H
+participant "distant : ServiceMeteoDistant" as D
+
+Client -> J : meteoActuelle(" GRENOBLE ")
+activate J
+J -> J : debut = temps courant
+J -> P : meteoActuelle(" GRENOBLE ")
+activate P
+
+P -> P : nbDemandes++
+P -> P : cle = normaliser(ville)\n= "grenoble"
+
+alt cle vide
+    P --> J : exception (ville invalide)
+    note right of P : aucun appel au service réel
+else cle valide
+    P -> H : maintenant()
+    activate H
+    H --> P : instant
+    deactivate H
+
+    alt en cache et non expirée
+        P -> P : nbReponsesCache++
+        P --> J : meteo du cache
+    else absente ou expirée
+        alt nbAppelsReels < quota
+            P -> D : meteoActuelle("grenoble")
+            activate D
+            D -> D : nombreAppels++
+            create participant "meteo : Meteo" as M
+            D -> M : <<create>>
+            D --> P : meteo
+            deactivate D
+            P -> P : nbAppelsReels++
+            P -> P : cache["grenoble"] = meteo
+            P --> J : meteo
+        else quota atteint
+            alt ancienne donnée en cache (même expirée)
+                P -> P : nbReponsesCache++
+                P --> J : meteo du cache (expirée)
+            else rien en cache
+                P --> J : exception (quota dépassé)
+            end
+        end
+    end
+end
+deactivate P
+
+J -> J : journal.add(ville + durée)
+J --> Client : meteo
+deactivate J
+
+@enduml

@@ -1,0 +1,59 @@
+@startuml
+
+interface FluxTexte{
+    + ecrire(texte : String) : String
+    + lire(texte : String) : String
+}
+
+class FluxSimple{
+    + ecrire(texte : String) : String
+    + lire(texte : String) : String
+}
+
+abstract class FluxDecorateur{
+    - flux : FluxTexte
+    + FluxDecorateur(flux : FluxTexte)
+    + ecrire(texte : String) : String
+    + lire(texte : String) : String
+}
+
+class Nettoyage{
+    + Nettoyage(flux : FluxTexte)
+    + ecrire(texte : String) : String
+    + lire(texte : String) : String
+    - nettoyer(texte : String) : String
+}
+
+class Chiffrement{
+    - decalage : Int
+    + Chiffrement(flux : FluxTexte, decalage : Int)
+    + ecrire(texte : String) : String
+    + lire(texte : String) : String
+    - chiffrer(texte : String) : String
+    - dechiffrer(texte : String) : String
+}
+
+class Base64{
+    + Base64(flux : FluxTexte)
+    + ecrire(texte : String) : String
+    + lire(texte : String) : String
+    - encoder(texte : String) : String
+    - decoder(texte : String) : String
+}
+
+class Majuscules{
+    + Majuscules(flux : FluxTexte)
+    + ecrire(texte : String) : String
+    + lire(texte : String) : String
+    - majuscules(texte : String) : String
+}
+
+FluxSimple ..|> FluxTexte
+FluxDecorateur ..|> FluxTexte
+FluxDecorateur o--> "1" FluxTexte : enveloppe
+Nettoyage --|> FluxDecorateur
+Chiffrement --|> FluxDecorateur
+Base64 --|> FluxDecorateur
+Majuscules --|> FluxDecorateur
+
+@enduml

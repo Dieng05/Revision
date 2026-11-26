@@ -1,0 +1,40 @@
+@startuml
+title Singleton — Journal d'événements
+
+class Client
+
+class Journal <<Singleton>> {
+  - {static} instance : Journal
+  - messages : MutableList<Message>
+  - Journal()
+  + {static} getInstance() : Journal
+  + ajouter(niveau : Niveau, texte : String) : Unit
+  + getMessages() : List<Message>
+  + afficher() : String
+  + compter(niveau : Niveau) : Int
+  + vider() : Unit
+}
+
+class Message <<data>> {
+  + niveau : Niveau
+  + texte : String
+}
+
+enum Niveau {
+  INFO
+  AVERTISSEMENT
+  ERREUR
+}
+
+Client --> Journal
+Journal --> Journal : instance
+Journal *-- "0..*" Message
+Message --> Niveau
+
+note right of Journal::getInstance
+  if (instance == null) {
+    instance = new Journal()
+  }
+  return instance
+end note
+@enduml

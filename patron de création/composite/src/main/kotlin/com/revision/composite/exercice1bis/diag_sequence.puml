@@ -1,0 +1,37 @@
+@startuml
+participant client
+participant "dossier1 : Dossier" as dossier1
+participant "dossier2 : Dossier" as dossier2
+participant  "feuille2 : Feuille" as feuille2
+participant  "feuille1 : Feuille" as feuille1
+participant  "feuille3 : Feuille" as feuille3
+
+client -> dossier1 : getTaille()
+activate client
+activate dossier1
+dossier1 -> dossier2 : getTaille()
+activate dossier2
+dossier2 -> feuille2 : getTaille()
+activate feuille2
+feuille2 --> dossier2 : 10.1
+deactivate feuille2
+dossier2 --> dossier1 : 10.1
+deactivate dossier2
+
+dossier1 -> feuille1 : getTaille()
+activate feuille1
+feuille1 --> dossier1 : 15.2
+deactivate feuille1
+
+dossier1 -> feuille3 : getTaille()
+activate feuille3
+feuille3 --> dossier1 : 15.2
+deactivate feuille3
+dossier1 -> dossier1 : 25.3
+dossier1 --> client : 25.3
+deactivate dossier1
+deactivate client
+
+
+
+@enduml

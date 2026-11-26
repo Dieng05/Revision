@@ -1,0 +1,47 @@
+@startuml
+participant Client
+participant ProxyCompte
+participant Utilisateur
+participant CompteReel
+
+activate Client
+Client -> ProxyCompte : retirer(montant)
+activate ProxyCompte
+
+ProxyCompte -> Utilisateur : getRole()
+activate Utilisateur
+Utilisateur --> ProxyCompte : role
+deactivate Utilisateur
+
+ProxyCompte -> Utilisateur : getNom()
+activate Utilisateur
+Utilisateur --> ProxyCompte : nom
+deactivate Utilisateur
+
+ProxyCompte -> CompteReel : getTitulaire()
+activate CompteReel
+CompteReel --> ProxyCompte : titulaire
+deactivate CompteReel
+
+ProxyCompte -> ProxyCompte : controleAccess("retirer")
+
+alt [role == TITULAIRE et nom == titulaire]
+  ProxyCompte -> CompteReel : retirer(montant)
+  activate CompteReel
+  alt [montant > 0 et montant <= solde]
+    CompteReel -> CompteReel : solde -= montant\najouter à l'historique
+    CompteReel --> ProxyCompte
+    ProxyCompte --> Client
+  else [montant <= 0 ou montant > solde]
+    CompteReel --> ProxyCompte : exception (règle métier)
+    ProxyCompte --> Client : exception
+  end
+  deactivate CompteReel
+else [CONSEILLER, AUDITEUR ou autre titulaire]
+  ProxyCompte --> Client : exception (rôle + "retirer" refusé)
+end
+
+deactivate ProxyCompte
+deactivate Client
+
+@enduml

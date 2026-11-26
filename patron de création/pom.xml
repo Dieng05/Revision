@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.revision</groupId>
+    <artifactId>patron-de-creation</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>patron-de-creation</name>
+
+    <modules>
+        <module>singleton</module>
+        <module>factory</module>
+        <module>factory_abstract</module>
+        <module>builder</module>
+        <module>prototype</module>
+        <module>adapter</module>
+        <module>composite</module>
+        <module>decorateur</module>
+        <module>proxy</module>
+    </modules>
+</project>

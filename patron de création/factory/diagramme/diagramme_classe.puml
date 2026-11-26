@@ -1,0 +1,64 @@
+@startuml
+
+interface Notification{
+    + envoyer(destinataire : String, message : String) : String
+}
+
+class NotificationEmail{
+    + envoyer(destinataire : String, message : String) : String
+}
+
+class NotificationSms{
+    + envoyer(destinataire : String, message : String) : String
+}
+
+class NotificationPush{
+    + envoyer(destinataire : String, message : String) : String
+}
+
+abstract class ServiceNotification{
+    + {abstract} creerNotification() : Notification
+    + notifier(destinataire : String, message : String) : String
+}
+
+class ServiceEmail{
+    + creerNotification() : Notification
+}
+
+class ServiceSms{
+    + creerNotification() : Notification
+}
+
+class ServicePush{
+    + creerNotification() : Notification
+}
+
+class Client
+
+NotificationEmail ..|> Notification
+NotificationSms ..|> Notification
+NotificationPush ..|> Notification
+
+ServiceEmail --|> ServiceNotification
+ServiceSms --|> ServiceNotification
+ServicePush --|> ServiceNotification
+
+ServiceNotification ..> Notification : utilise
+ServiceEmail ..> NotificationEmail : <<create>>
+ServiceSms ..> NotificationSms : <<create>>
+ServicePush ..> NotificationPush : <<create>>
+
+Client --> ServiceNotification
+
+note right of ServiceNotification
+    notifier(destinataire, message) :
+        val notification = creerNotification()
+        return notification.envoyer(destinataire, message)
+    (aucune classe concrete de notification)
+end note
+
+note bottom of ServiceEmail
+    creerNotification() = NotificationEmail()
+end note
+
+@enduml

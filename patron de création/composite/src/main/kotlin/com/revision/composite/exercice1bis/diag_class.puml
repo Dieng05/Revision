@@ -1,0 +1,27 @@
+@startuml
+class Dossier <<Composite>>{
+ - nom : String
+ - elements : List<ElementSysteme>
+ + getNom() : String
+ + afficher()
+ + ajouterElement(element : ElementSysteme)
+ + supprimerElement(element : ElementSysteme)
+ + getTaille() : Double
+}
+
+class Fichier <<Feuille>>{
+    - nom : String
+    - taille : String
+    + getTaill() : Double
+    + getNom () : String
+}
+
+interface ElementSysteme <<composant>>{
+    + getTaill() : Double
+    + getNom () : String
+}
+
+Dossier "*..1" *..|> ElementSysteme
+Fichier ..|> ElementSysteme
+Dossier ..|> ElementSysteme
+@enduml

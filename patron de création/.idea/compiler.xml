@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="singleton" />
+        <module name="factory" />
+        <module name="proxy" />
+        <module name="adapter" />
+        <module name="composite" />
+        <module name="decorateur" />
+        <module name="builder" />
+        <module name="prototype" />
+        <module name="factory_abstract" />
+      </profile>
+    </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="adapter" options="-parameters" />
+      <module name="builder" options="-parameters" />
+      <module name="composite" options="-parameters" />
+      <module name="decorateur" options="-parameters" />
+      <module name="factory" options="-parameters" />
+      <module name="factory_abstract" options="-parameters" />
+      <module name="prototype" options="-parameters" />
+      <module name="proxy" options="-parameters" />
+      <module name="singleton" options="-parameters" />
+    </option>
+  </component>
+</project>

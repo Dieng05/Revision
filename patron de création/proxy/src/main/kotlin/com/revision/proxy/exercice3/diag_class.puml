@@ -1,0 +1,64 @@
+@startuml
+
+class Meteo{
+    + ville : String
+    + temperature : Double
+    + description : String
+    + heure : Instant
+}
+
+interface ServiceMeteo{
+    + meteoActuelle(ville : String) : Meteo
+}
+
+class ServiceMeteoDistant{
+    + nombreAppels : Int
+    + meteoActuelle(ville : String) : Meteo
+}
+
+class ProxyMeteo{
+    - cache : Map<String, Meteo>
+    - dureeValidite : Duration
+    - quota : Int
+    + nbDemandes : Int
+    + nbReponsesCache : Int
+    + nbAppelsReels : Int
+    + ProxyMeteo(service : ServiceMeteoDistant, horloge : Horloge, quota : Int)
+    + meteoActuelle(ville : String) : Meteo
+    - normaliser(ville : String) : String
+}
+
+interface Horloge{
+    + maintenant() : Instant
+}
+
+class HorlogeSysteme{
+    + maintenant() : Instant
+}
+
+class HorlogeSimulee{
+    - courant : Instant
+    + maintenant() : Instant
+    + avancer(duree : Duration)
+}
+
+class ServiceMeteoJournalise{
+    - journal : List<String>
+    + ServiceMeteoJournalise(service : ServiceMeteo)
+    + meteoActuelle(ville : String) : Meteo
+}
+
+ServiceMeteoDistant ..|> ServiceMeteo
+ProxyMeteo ..|> ServiceMeteo
+ServiceMeteoJournalise ..|> ServiceMeteo
+
+ProxyMeteo o--> "1" ServiceMeteoDistant : service réel
+ProxyMeteo --> "1" Horloge
+ServiceMeteoJournalise o--> "1" ServiceMeteo : enveloppé
+
+HorlogeSysteme ..|> Horloge
+HorlogeSimulee ..|> Horloge
+
+ServiceMeteo ..> Meteo : renvoie
+
+@enduml

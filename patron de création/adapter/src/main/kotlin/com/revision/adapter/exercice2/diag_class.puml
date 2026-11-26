@@ -1,0 +1,84 @@
+@startuml
+
+interface CapteurTemperature{
+    + temperatureCelsius() : Double
+    + identifiant() : String
+}
+
+class CapteurAmericain <<externe>>{
+    + lireFahrenheit() : Double
+}
+
+class CapteurLabo <<externe>>{
+    + mesureKelvin() : Double
+}
+
+class CapteurEco <<externe>>{
+    + valeurBrute() : Int
+}
+
+class AdaptateurAmericain{
+    - capteur : CapteurAmericain
+    - identifiant : String
+    + AdaptateurAmericain(capteur : CapteurAmericain, identifiant : String)
+    + temperatureCelsius() : Double
+    + identifiant() : String
+}
+
+class AdaptateurLabo{
+    - capteur : CapteurLabo
+    - identifiant : String
+    + AdaptateurLabo(capteur : CapteurLabo, identifiant : String)
+    + temperatureCelsius() : Double
+    + identifiant() : String
+}
+
+class AdaptateurEco{
+    - capteur : CapteurEco
+    - identifiant : String
+    + AdaptateurEco(capteur : CapteurEco, identifiant : String)
+    + temperatureCelsius() : Double
+    + identifiant() : String
+}
+
+class StationMeteo{
+    - capteurs : List<CapteurTemperature>
+    + ajouter(capteur : CapteurTemperature)
+    + moyenne() : Double
+    + minimum() : Double
+    + maximum() : Double
+    - arrondir(valeur : Double) : Double
+}
+
+AdaptateurAmericain ..|> CapteurTemperature
+AdaptateurLabo ..|> CapteurTemperature
+AdaptateurEco ..|> CapteurTemperature
+
+AdaptateurAmericain o--> "1" CapteurAmericain : adapte
+AdaptateurLabo o--> "1" CapteurLabo : adapte
+AdaptateurEco o--> "1" CapteurEco : adapte
+
+StationMeteo o--> "*" CapteurTemperature : capteurs
+
+note bottom of AdaptateurAmericain
+    temperatureCelsius() =
+        (capteur.lireFahrenheit() - 32) * 5 / 9
+end note
+
+note bottom of AdaptateurLabo
+    temperatureCelsius() =
+        capteur.mesureKelvin() - 273,15
+    exception si mesureKelvin() < 0
+end note
+
+note bottom of AdaptateurEco
+    temperatureCelsius() =
+        capteur.valeurBrute() / 10.0
+end note
+
+note right of StationMeteo
+    valeurs arrondies a une decimale
+    exception si aucun capteur
+end note
+
+@enduml

@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.revision.factory.exercice1.ServiceNotificationTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.399 s -- in com.revision.factory.exercice1.ServiceNotificationTest

@@ -1,0 +1,40 @@
+@startuml
+
+actor Client as c
+participant "builder : PizzaBuilderConcret" as b
+
+activate c
+c -> b : taille(MOYENNE)
+activate b
+b --> c : builder
+deactivate b
+
+c -> b : pate(FINE)
+activate b
+b --> c : builder
+deactivate b
+
+c -> b : sauce(TOMATE)
+activate b
+b --> c : builder
+deactivate b
+
+c -> b : ajouterGarniture("fromage")
+activate b
+b --> c : builder
+deactivate b
+
+c -> b : construire()
+activate b
+alt taille, pate ou sauce manquante
+    b --> c : IllegalStateException
+else tout est renseigné
+    create participant "pizza : Pizza" as p
+    b -> p : <<create>> Pizza(MOYENNE, FINE, TOMATE, ["fromage"])
+    b -> b : reinitialiser()
+    b --> c : pizza
+end
+deactivate b
+deactivate c
+
+@enduml

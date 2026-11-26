@@ -1,0 +1,50 @@
+@startuml
+
+interface CompteBancaire <<interface>>{
+    + consulterSolde(): Double
+    + deposer(montant : Double)
+    + retirer(montant : Double)
+    + historique() : List<String>
+}
+
+class CompteReel{
+     - numero : Int
+     + titulaire : String {readOnly}
+     - solde : Double
+     - historiques : List<String>
+     + historique() : List<String>
+     + consulterSolde(): Double
+     + deposer(montant : Double)
+     + retirer(montant : Double)
+}
+
+enum Role{
+   TITULAIRE,
+   CONSEILLER,
+   AUDITEUR
+}
+class Utilisateur{
+    + nom : String {readOnly}
+    + role : Role {readOnly}
+}
+
+class ProxyCompte{
+    - compte : CompteReel
+    - utilisateur : Utilisateur
+    + ProxyCompte(compte : CompteReel, utilisateur : Utilisateur)
+    - controleAccess(operation : String) : Boolean
+    + consulterSolde(): Double
+    + deposer(montant : Double)
+    + retirer(montant : Double)
+    + historique() : List<String>
+}
+CompteReel ..|> CompteBancaire
+ProxyCompte ..|> CompteBancaire
+ProxyCompte o--> "1" CompteReel : compte
+Utilisateur --> "1" Role : role
+ProxyCompte ---> "1" Utilisateur: utilisateur
+
+class Client {}
+Client --> CompteBancaire
+
+@enduml

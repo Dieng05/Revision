@@ -1,0 +1,69 @@
+@startuml
+
+abstract class Forme{
+    + x : Int
+    + y : Int
+    + couleur : String
+    + Forme(x : Int, y : Int, couleur : String)
+    # Forme(source : Forme)
+    + {abstract} cloner() : Forme
+    + {abstract} aire() : Double
+}
+
+class Cercle{
+    + rayon : Double
+    + Cercle(x : Int, y : Int, couleur : String, rayon : Double)
+    - Cercle(source : Cercle)
+    + cloner() : Forme
+    + aire() : Double
+}
+
+class Rectangle{
+    + largeur : Double
+    + hauteur : Double
+    + Rectangle(x : Int, y : Int, couleur : String, largeur : Double, hauteur : Double)
+    - Rectangle(source : Rectangle)
+    + cloner() : Forme
+    + aire() : Double
+}
+
+class Triangle{
+    + coteA : Double
+    + coteB : Double
+    + coteC : Double
+    + Triangle(x : Int, y : Int, couleur : String, coteA : Double, coteB : Double, coteC : Double)
+    - Triangle(source : Triangle)
+    + cloner() : Forme
+    + aire() : Double
+}
+
+class Client
+
+Cercle --|> Forme
+Rectangle --|> Forme
+Triangle --|> Forme
+
+Client --> Forme
+
+note right of Forme
+    cloner() renvoie un nouvel objet
+    qui copie tous les attributs :
+    modifier la copie ne change pas l'original
+end note
+
+note bottom of Cercle
+    cloner() = Cercle(this)
+    aire() = PI * rayon * rayon
+end note
+
+note bottom of Rectangle
+    cloner() = Rectangle(this)
+    aire() = largeur * hauteur
+end note
+
+note bottom of Triangle
+    cloner() = Triangle(this)
+    aire() = formule de Heron
+end note
+
+@enduml

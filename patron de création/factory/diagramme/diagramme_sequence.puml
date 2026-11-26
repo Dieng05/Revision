@@ -1,0 +1,26 @@
+@startuml
+
+actor Client as c
+participant "service : ServiceEmail" as s
+
+activate c
+c -> s : notifier("alice@mail.fr", "Commande livrée")
+activate s
+
+s -> s : creerNotification()
+activate s
+create participant "notification : NotificationEmail" as n
+s -> n : <<create>>
+s --> s : notification
+deactivate s
+
+s -> n : envoyer("alice@mail.fr", "Commande livrée")
+activate n
+n --> s : "Email à alice@mail.fr : Commande livrée"
+deactivate n
+
+s --> c : "Email à alice@mail.fr : Commande livrée"
+deactivate s
+deactivate c
+
+@enduml

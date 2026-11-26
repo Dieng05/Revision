@@ -1,0 +1,49 @@
+@startuml
+
+class Client
+
+interface ElementSysteme <<Composant>> {
+    + nom() : String
+    + taille() : Int
+    + afficher(indentation : Int) : String
+}
+
+class Fichier <<Feuille>> {
+    - nom : String
+    - taille : Int
+    + Fichier(nom : String, taille : Int)
+    + nom() : String
+    + taille() : Int
+    + afficher(indentation : Int) : String
+}
+
+class Dossier <<Composite>> {
+    - nom : String
+    - elements : MutableList<ElementSysteme>
+    + Dossier(nom : String)
+    + nom() : String
+    + taille() : Int
+    + afficher(indentation : Int) : String
+    + ajouter(element : ElementSysteme)
+    + retirer(element : ElementSysteme)
+}
+
+Fichier ..|> ElementSysteme
+Dossier ..|> ElementSysteme
+Dossier *--> "0..*" ElementSysteme : elements
+
+Client --> ElementSysteme
+
+note bottom of Fichier
+    taille() = taille fixe
+    afficher(i) = indentation + "nom (taille Ko)"
+end note
+
+note bottom of Dossier
+    taille() = somme des taille() des elements
+               (0 si le dossier est vide)
+    afficher(i) = indentation + "nom/"
+                  puis afficher(i + 1) de chaque element
+end note
+
+@enduml

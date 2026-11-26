@@ -1,0 +1,23 @@
+@startuml
+
+actor Client
+
+participant "adaptateur : AdaptateurFlac" as a
+
+activate Client
+Client -> a : lire("chanson.flac")
+activate a
+a -> a : ouvrirFichier("chanson.flac")
+note right : méthode héritée\nde DecodeurFlac
+a -> a : demarrerDecodage()
+a --> Client : resultat
+deactivate a
+
+Client -> a : arreter()
+activate a
+a -> a : fermerFlux()
+a --> Client
+deactivate a
+deactivate Client
+
+@enduml

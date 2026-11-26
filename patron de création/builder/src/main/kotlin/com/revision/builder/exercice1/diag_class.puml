@@ -1,0 +1,73 @@
+@startuml
+
+enum Taille{
+    PETITE
+    MOYENNE
+    GRANDE
+    + prixBase : Double
+}
+
+enum Pate{
+    FINE
+    EPAISSE
+}
+
+enum Sauce{
+    TOMATE
+    CREME
+}
+
+class Pizza{
+    + taille : Taille
+    + pate : Pate
+    + sauce : Sauce
+    + garnitures : List<String>
+    + Pizza(taille : Taille, pate : Pate, sauce : Sauce, garnitures : List<String>)
+    + prix() : Double
+}
+
+interface PizzaBuilder{
+    + taille(taille : Taille) : PizzaBuilder
+    + pate(pate : Pate) : PizzaBuilder
+    + sauce(sauce : Sauce) : PizzaBuilder
+    + ajouterGarniture(garniture : String) : PizzaBuilder
+    + construire() : Pizza
+}
+
+class PizzaBuilderConcret{
+    - taille : Taille?
+    - pate : Pate?
+    - sauce : Sauce?
+    - garnitures : MutableList<String>
+    + taille(taille : Taille) : PizzaBuilder
+    + pate(pate : Pate) : PizzaBuilder
+    + sauce(sauce : Sauce) : PizzaBuilder
+    + ajouterGarniture(garniture : String) : PizzaBuilder
+    + construire() : Pizza
+    - reinitialiser()
+}
+
+class Directeur{
+    - builder : PizzaBuilder
+    + Directeur(builder : PizzaBuilder)
+    + construireMargherita() : Pizza
+}
+
+PizzaBuilderConcret ..|> PizzaBuilder
+PizzaBuilderConcret ..> Pizza : <<create>>
+Directeur o--> "1" PizzaBuilder
+
+Pizza --> "1" Taille
+Pizza --> "1" Pate
+Pizza --> "1" Sauce
+
+note bottom of PizzaBuilderConcret
+    construire() : exception si taille, pate
+    ou sauce n'a pas ete renseignee
+end note
+
+note bottom of Pizza
+    prix() = taille.prixBase + 1,50 * nombre de garnitures
+end note
+
+@enduml

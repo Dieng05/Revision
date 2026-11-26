@@ -1,0 +1,36 @@
+@startuml
+
+actor Client as c
+participant "original : Cercle" as o
+
+activate c
+c -> o : cloner()
+activate o
+create participant "copie : Cercle" as k
+o -> k : <<create>> Cercle(this)
+activate k
+k -> k : super(source)\ncopie x, y, couleur
+k -> k : copie rayon
+k --> o
+deactivate k
+o --> c : copie
+deactivate o
+
+c -> k : couleur = "bleu"
+activate k
+k --> c
+deactivate k
+
+c -> k : x = 99, y = 99
+activate k
+k --> c
+deactivate k
+
+note over o, k
+    l'original garde couleur = "rouge", x = 10, y = 20
+    car la copie est un objet different
+end note
+
+deactivate c
+
+@enduml

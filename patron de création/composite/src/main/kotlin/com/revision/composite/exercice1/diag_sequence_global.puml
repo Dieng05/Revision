@@ -1,0 +1,92 @@
+@startuml
+
+actor Client as c
+
+== Construction de l'arborescence ==
+
+activate c
+create participant "d1 : Dossier" as d1
+c -> d1 : <<create>> Dossier("d1")
+create participant "f1 : Fichier" as f1
+c -> f1 : <<create>> Fichier("f1", 10)
+create participant "d2 : Dossier" as d2
+c -> d2 : <<create>> Dossier("d2")
+create participant "f2 : Fichier" as f2
+c -> f2 : <<create>> Fichier("f2", 15)
+
+c -> d2 : ajouter(f2)
+activate d2
+d2 --> c
+deactivate d2
+
+c -> d1 : ajouter(f1)
+activate d1
+d1 --> c
+deactivate d1
+
+c -> d1 : ajouter(d2)
+activate d1
+d1 --> c
+deactivate d1
+
+== Calcul de la taille ==
+
+c -> d1 : taille()
+activate d1
+d1 -> f1 : taille()
+activate f1
+f1 --> d1 : 10
+deactivate f1
+d1 -> d2 : taille()
+activate d2
+d2 -> f2 : taille()
+activate f2
+f2 --> d2 : 15
+deactivate f2
+d2 --> d1 : 15
+deactivate d2
+d1 -> d1 : 10 + 15
+d1 --> c : 25
+deactivate d1
+
+== Affichage indenté ==
+
+c -> d1 : afficher(0)
+activate d1
+d1 -> f1 : afficher(1)
+activate f1
+f1 --> d1 : "  f1 (10 Ko)"
+deactivate f1
+d1 -> d2 : afficher(1)
+activate d2
+d2 -> f2 : afficher(2)
+activate f2
+f2 --> d2 : "    f2 (15 Ko)"
+deactivate f2
+d2 --> d1 : "  d2/" + lignes de f2
+deactivate d2
+d1 --> c : "d1/" + lignes de f1 et d2
+deactivate d1
+
+== Retrait d'un fichier ==
+
+c -> d1 : retirer(f1)
+activate d1
+d1 --> c
+deactivate d1
+
+c -> d1 : taille()
+activate d1
+d1 -> d2 : taille()
+activate d2
+d2 -> f2 : taille()
+activate f2
+f2 --> d2 : 15
+deactivate f2
+d2 --> d1 : 15
+deactivate d2
+d1 --> c : 15
+deactivate d1
+deactivate c
+
+@enduml

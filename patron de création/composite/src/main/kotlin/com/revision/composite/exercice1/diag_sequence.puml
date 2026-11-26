@@ -1,0 +1,27 @@
+@startuml
+
+actor Client as c
+participant "d : Dossier" as d
+participant "e : ElementSysteme" as e
+
+activate c
+c -> d : taille()
+activate d
+
+loop pour chaque e de elements
+    d -> e : taille()
+    activate e
+    note right of e
+        Fichier : renvoie sa taille
+        Dossier : refait la meme boucle
+    end note
+    e --> d : t
+    deactivate e
+    d -> d : somme = somme + t
+end
+
+d --> c : somme
+deactivate d
+deactivate c
+
+@enduml

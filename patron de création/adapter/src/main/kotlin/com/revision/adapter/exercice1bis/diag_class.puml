@@ -1,0 +1,42 @@
+@startuml
+
+interface LecteurAudio{
+    + lire(nomFichier : String) : String
+    + arreter()
+}
+
+class LecteurMp3{
+    + lire(nomFichier : String) : String
+    + arreter()
+}
+
+class DecodeurFlac <<externe>>{
+    + ouvrirFichier(chemin : String)
+    + demarrerDecodage() : String
+    + fermerFlux()
+}
+
+class AdaptateurFlac{
+    + AdaptateurFlac()
+    + lire(nomFichier : String) : String
+    + arreter()
+}
+
+LecteurMp3 ..|> LecteurAudio
+AdaptateurFlac ..|> LecteurAudio
+AdaptateurFlac --|> DecodeurFlac
+
+note right of AdaptateurFlac
+    lire(nomFichier) :
+        ouvrirFichier(nomFichier)
+        return demarrerDecodage()
+    arreter() :
+        fermerFlux()
+end note
+
+note bottom of DecodeurFlac
+    doit etre "open" en Kotlin
+    pour pouvoir en heriter
+end note
+
+@enduml

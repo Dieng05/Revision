@@ -1,0 +1,25 @@
+@startuml
+title Singleton — Journal : deux modules partagent le même journal
+
+participant "moduleConnexion" as M1
+participant "moduleEmprunt" as M2
+participant "Journal\n<<companion>>" as JC
+participant "journal : Journal" as J
+
+M1 -> JC : getInstance()
+alt instance == null
+  JC -> J ** : <<create>> Journal()
+  JC -> JC : instance = journal
+end
+JC --> M1 : journal
+M1 -> J : ajouter(INFO, "Connexion de alice")
+J -> J : messages.add(Message(INFO, ...))
+
+M2 -> JC : getInstance()
+note right of JC : instance != null\n→ aucune création
+JC --> M2 : journal (même instance)
+M2 -> J : compter(INFO)
+J --> M2 : 1
+M2 -> J : afficher()
+J --> M2 : "[INFO] Connexion de alice"
+@enduml

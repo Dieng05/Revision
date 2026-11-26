@@ -1,0 +1,24 @@
+@startuml
+
+actor Client
+
+participant "s : Sucre" as s
+participant "l : Lait" as l
+participant "e : Expresso" as e
+
+activate Client
+Client -> s : prix()
+activate s
+s -> l : prix()
+activate l
+l -> e : prix()
+activate e
+e --> l : 2,00 €
+deactivate e
+l --> s : 2,30 €
+deactivate l
+s --> Client : 2,40 €
+deactivate s
+deactivate Client
+
+@enduml

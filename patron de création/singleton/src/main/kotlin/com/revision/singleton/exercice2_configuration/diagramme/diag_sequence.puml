@@ -1,0 +1,37 @@
+@startuml
+actor "Client 1" as C1
+actor "Client 2" as C2
+participant GestionnaireConfiguration as G
+
+C1 -> G : getInstance()
+activate G
+alt [instance == null]
+  G -> G : create instance\ninstance = GestionnaireConfiguration()
+  G -> G : nombreChargements++
+end
+G --> C1 : instance
+deactivate G
+
+C1 -> G : getLangue()
+G --> C1 : "fr"
+
+C1 -> G : modifier(Parametre.LANGUE, "en")
+
+C2 -> G : getInstance()
+activate G
+G --> C2 : instance
+deactivate G
+
+C2 -> G : getLangue()
+G --> C2 : "en"
+
+C2 -> G : modifier(Parametre.MAX_RESERVATIONS, "0")
+G --> C2 : IllegalArgumentException
+C2 -> G : getMaxReservations()
+G --> C2 : 3
+
+C1 -> G : reinitialiser()
+C1 -> G : lire(Parametre.LANGUE)
+G --> C1 : "fr"
+
+@enduml

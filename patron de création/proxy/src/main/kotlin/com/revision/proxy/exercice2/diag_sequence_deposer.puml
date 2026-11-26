@@ -1,0 +1,47 @@
+@startuml
+participant Client
+participant ProxyCompte
+participant Utilisateur
+participant CompteReel
+
+activate Client
+Client -> ProxyCompte : deposer(montant)
+activate ProxyCompte
+
+ProxyCompte -> Utilisateur : getRole()
+activate Utilisateur
+Utilisateur --> ProxyCompte : role
+deactivate Utilisateur
+
+ProxyCompte -> Utilisateur : getNom()
+activate Utilisateur
+Utilisateur --> ProxyCompte : nom
+deactivate Utilisateur
+
+ProxyCompte -> CompteReel : getTitulaire()
+activate CompteReel
+CompteReel --> ProxyCompte : titulaire
+deactivate CompteReel
+
+ProxyCompte -> ProxyCompte : controleAccess("deposer")
+
+alt [CONSEILLER ou (TITULAIRE et nom == titulaire)]
+  ProxyCompte -> CompteReel : deposer(montant)
+  activate CompteReel
+  alt [montant > 0]
+    CompteReel -> CompteReel : solde += montant\najouter à l'historique
+    CompteReel --> ProxyCompte
+    ProxyCompte --> Client
+  else [montant <= 0]
+    CompteReel --> ProxyCompte : exception (règle métier)
+    ProxyCompte --> Client : exception
+  end
+  deactivate CompteReel
+else [AUDITEUR ou (TITULAIRE et nom != titulaire)]
+  ProxyCompte --> Client : exception (rôle + "deposer" refusé)
+end
+
+deactivate ProxyCompte
+deactivate Client
+
+@enduml

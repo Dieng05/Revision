@@ -1,0 +1,65 @@
+@startuml
+
+interface Boisson{
+    + description() : String
+    + prix() : Double
+}
+
+class Expresso{
+    + description() : String
+    + prix() : Double
+}
+
+class The{
+    + description() : String
+    + prix() : Double
+}
+
+class ChocolatChaud{
+    + description() : String
+    + prix() : Double
+}
+
+abstract class SupplementBoisson{
+    - enveloppe : Boisson
+    + SupplementBoisson(enveloppe : Boisson)
+    + description() : String
+    + prix() : Double
+}
+
+class Lait{
+    + Lait(enveloppe : Boisson)
+    + description() : String
+    + prix() : Double
+}
+
+class Sucre{
+    + Sucre(enveloppe : Boisson)
+    + description() : String
+    + prix() : Double
+}
+
+class Chantilly{
+    + Chantilly(enveloppe : Boisson)
+    + description() : String
+    + prix() : Double
+}
+
+class Caramel{
+    + Caramel(enveloppe : Boisson)
+    + description() : String
+    + prix() : Double
+}
+
+Expresso ..|> Boisson
+The ..|> Boisson
+ChocolatChaud ..|> Boisson
+SupplementBoisson ..|> Boisson
+SupplementBoisson o--> "1" Boisson : enveloppe
+
+Lait --|> SupplementBoisson
+Sucre --|> SupplementBoisson
+Chantilly --|> SupplementBoisson
+Caramel --|> SupplementBoisson
+
+@enduml

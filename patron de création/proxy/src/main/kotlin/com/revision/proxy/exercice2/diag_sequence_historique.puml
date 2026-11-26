@@ -1,0 +1,41 @@
+@startuml
+participant Client
+participant ProxyCompte
+participant Utilisateur
+participant CompteReel
+
+activate Client
+Client -> ProxyCompte : historique()
+activate ProxyCompte
+
+ProxyCompte -> Utilisateur : getRole()
+activate Utilisateur
+Utilisateur --> ProxyCompte : role
+deactivate Utilisateur
+
+ProxyCompte -> Utilisateur : getNom()
+activate Utilisateur
+Utilisateur --> ProxyCompte : nom
+deactivate Utilisateur
+
+ProxyCompte -> CompteReel : getTitulaire()
+activate CompteReel
+CompteReel --> ProxyCompte : titulaire
+deactivate CompteReel
+
+ProxyCompte -> ProxyCompte : controleAccess("historique")
+
+alt [CONSEILLER, AUDITEUR ou (TITULAIRE et nom == titulaire)]
+  ProxyCompte -> CompteReel : historique()
+  activate CompteReel
+  CompteReel --> ProxyCompte : copie de la liste des opérations
+  deactivate CompteReel
+  ProxyCompte --> Client : liste des opérations
+else [TITULAIRE et nom != titulaire]
+  ProxyCompte --> Client : exception (rôle + "historique" refusé)
+end
+
+deactivate ProxyCompte
+deactivate Client
+
+@enduml

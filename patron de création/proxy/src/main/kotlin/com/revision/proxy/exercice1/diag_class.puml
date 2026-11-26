@@ -1,0 +1,38 @@
+@startuml
+
+class Galerie {
+    - images : List<Image>
+    + ajouter(image : Image)
+    + afficherTout()
+}
+
+interface Image <<interface>> {
+    + afficher()
+    + nomFichier() : String
+}
+
+class ImageHauteDefinition {
+    - nomFichier : String
+    + {static} nombreChargements : Int = 0
+    + ImageHauteDefinition(nomFichier : String)
+    + afficher()
+    + nomFichier() : String
+}
+
+class ProxyImage {
+    - nomFichier : String
+    - image : ImageHauteDefinition [0..1] = null
+    + ProxyImage(nomFichier : String)
+    + afficher()
+    + nomFichier() : String
+}
+
+Galerie --> "0..200" Image : images
+ImageHauteDefinition ..|> Image
+ProxyImage ..|> Image
+ProxyImage o--> "0..1" ImageHauteDefinition : image
+ProxyImage ..> ImageHauteDefinition : <<create>>
+
+
+
+@enduml

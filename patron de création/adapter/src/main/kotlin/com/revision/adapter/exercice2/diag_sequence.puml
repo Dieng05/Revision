@@ -1,0 +1,36 @@
+@startuml
+
+actor Client
+participant "station : StationMeteo" as station
+participant "adaptateur : AdaptateurLabo" as adaptateur
+participant "capteur : CapteurLabo" as capteur
+
+activate Client
+Client -> station : ajouter(adaptateur)
+activate station
+station --> Client
+deactivate station
+
+Client -> station : moyenne()
+activate station
+station -> adaptateur : temperatureCelsius()
+activate adaptateur
+adaptateur -> capteur : mesureKelvin()
+activate capteur
+capteur --> adaptateur : 294,65
+deactivate capteur
+
+alt kelvin < 0
+    adaptateur --> station : exception (Kelvin négatif)
+else kelvin valide
+    adaptateur -> adaptateur : 294,65 - 273,15
+    adaptateur --> station : 21,5
+end
+deactivate adaptateur
+
+station -> station : arrondir(21,5)
+station --> Client : 21,5
+deactivate station
+deactivate Client
+
+@enduml

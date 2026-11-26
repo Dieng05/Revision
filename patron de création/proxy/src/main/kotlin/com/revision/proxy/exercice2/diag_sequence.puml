@@ -1,0 +1,41 @@
+@startuml
+participant Client
+participant ProxyCompte
+participant Utilisateur
+participant CompteReel
+
+activate Client
+Client -> ProxyCompte : consulterSolde()
+activate ProxyCompte
+
+ProxyCompte -> Utilisateur : getRole()
+activate Utilisateur
+Utilisateur --> ProxyCompte : role
+deactivate Utilisateur
+
+ProxyCompte -> Utilisateur : getNom()
+activate Utilisateur
+Utilisateur --> ProxyCompte : nom
+deactivate Utilisateur
+
+ProxyCompte -> CompteReel : getTitulaire()
+activate CompteReel
+CompteReel --> ProxyCompte : titulaire
+deactivate CompteReel
+
+ProxyCompte -> ProxyCompte : controleAccess("consulterSolde")
+
+alt [CONSEILLER, AUDITEUR ou (TITULAIRE et nom == titulaire)]
+  ProxyCompte -> CompteReel : consulterSolde()
+  activate CompteReel
+  CompteReel --> ProxyCompte : solde
+  deactivate CompteReel
+  ProxyCompte --> Client : solde
+else [TITULAIRE et nom != titulaire]
+  ProxyCompte --> Client : exception (rôle + "consulterSolde" refusé)
+end
+
+deactivate ProxyCompte
+deactivate Client
+
+@enduml

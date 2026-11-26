@@ -1,0 +1,39 @@
+@startuml
+
+class Client {
+ + main()
+}
+
+class GestionnaireConfiguration <<Singleton>> {
+ - {static} instance : GestionnaireConfiguration [0..1] = null
+ - nomApplication : String = "SportResa"
+ - langue : String = "fr"
+ - maxReservations : Int = 3
+ - maintenance : Boolean = false
+ + nombreChargements : Int = 0 {readOnly}
+ - GestionnaireConfiguration()
+ + {static} getInstance() : GestionnaireConfiguration
+ + getNomApplication() : String
+ + getLangue() : String
+ + getMaxReservations() : Int
+ + isMaintenance() : Boolean
+ + lire(p : Parametre) : String
+ + modifier(p : Parametre, valeur : String)
+ + reinitialiser()
+}
+
+enum Parametre <<enumeration>> {
+ NOM_APPLICATION
+ LANGUE
+ MAX_RESERVATIONS
+ MAINTENANCE
+ --
+ + valeurParDefaut : String
+}
+
+Client --> GestionnaireConfiguration : getInstance()
+GestionnaireConfiguration --> "0..1" GestionnaireConfiguration : instance
+GestionnaireConfiguration ..> Parametre : utilise
+
+
+@enduml
