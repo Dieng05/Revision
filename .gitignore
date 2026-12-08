@@ -1,0 +1,7 @@
+# Sorties de compilation
+target/
+out/
+
+# Fichiers IntelliJ personnels
+.idea/workspace.xml
+.idea/material_theme_project_new.xml
