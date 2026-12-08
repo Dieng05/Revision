@@ -1,0 +1,109 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Client {
+    + main()
+}
+
+class Bouton {
+    - historique : Historique
+    + commande : Commande
+    + cliquer()
+}
+
+class Historique {
+    - aAnnuler : ArrayDeque<Commande>
+    - aRetablir : ArrayDeque<Commande>
+    + executer(c : Commande)
+    + annuler()
+    + retablir()
+}
+
+interface Commande <<interface>> {
+    + executer()
+    + annuler()
+}
+
+class Ecrire {
+    - editeur : Editeur
+    - ajout : String
+    + executer()
+    + annuler()
+}
+
+class Effacer {
+    - editeur : Editeur
+    - n : Int
+    - effaces : String
+    + executer()
+    + annuler()
+}
+
+class Majuscules {
+    - editeur : Editeur
+    - avant : String
+    + executer()
+    + annuler()
+}
+
+class MacroCommande {
+    - commandes : List<Commande>
+    + executer()
+    + annuler()
+}
+
+class Editeur {
+    + texte : String
+    + inserer(ajout : String)
+    + effacer(n : Int) : String
+}
+
+' --- le client crée et branche
+Client --> Bouton
+Client ..> Editeur : <<create>>
+Client ..> Commande : <<create>>
+
+' --- le demandeur ne connaît que l'interface
+Bouton --> "1" Commande : commande
+Bouton --> "1" Historique : historique
+Historique o--> "0..*" Commande
+
+' --- réalisations
+Ecrire ..|> Commande
+Effacer ..|> Commande
+Majuscules ..|> Commande
+MacroCommande ..|> Commande
+MacroCommande o--> "1..*" Commande : commandes
+
+' --- les commandes appellent le récepteur
+Ecrire --> "1" Editeur : editeur
+Effacer --> "1" Editeur : editeur
+Majuscules --> "1" Editeur : editeur
+
+note right of Bouton
+  cliquer() : historique.executer(commande)
+  Le Bouton ne connaît pas l'Editeur
+end note
+
+note bottom of Ecrire
+  annuler() : editeur.effacer(ajout.length)
+  (action inverse)
+end note
+
+note bottom of Effacer
+  executer() : effaces = editeur.effacer(n)
+  annuler()  : editeur.inserer(effaces)
+end note
+
+note bottom of Majuscules
+  executer() : avant = editeur.texte
+               editeur.texte = avant.uppercase()
+  annuler()  : editeur.texte = avant
+end note
+
+note bottom of MacroCommande
+  executer() : dans l'ordre
+  annuler()  : dans l'ordre INVERSE
+end note
+@enduml

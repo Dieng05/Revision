@@ -1,0 +1,111 @@
+@startuml
+autonumber "<b>0 :"
+
+participant "main : Client" as client
+participant "bouton : Bouton" as bouton
+participant "historique : Historique" as historique
+participant "macro : MacroCommande" as macro
+participant "ecrire : Ecrire" as ecrire
+participant "e2 : Ecrire" as e2
+participant "effacer : Effacer" as effacer
+participant "majuscules : Majuscules" as majuscules
+participant "editeur : Editeur" as editeur
+
+' =====================================================================
+group 1. Création : récepteur, historique, commande, demandeur
+    create editeur
+    client -> editeur : <<create>>
+    create historique
+    client -> historique : <<create>>
+    create ecrire
+    client -> ecrire : <<create>>(editeur, "toto")
+    create bouton
+    client -> bouton : <<create>>(historique, ecrire)
+end
+
+' =====================================================================
+group 2. Exécuter : le bouton passe par l'historique
+    client -> bouton : cliquer()
+    bouton -> historique : executer(ecrire)
+    historique -> ecrire : executer()
+    ecrire -> editeur : inserer("toto")
+    note right of editeur : texte = "toto"
+    note over historique : aAnnuler.addLast(ecrire)\naRetablir.clear()
+end
+
+' =====================================================================
+group 3. Annuler : par l'historique, jamais par le bouton
+    client -> historique : annuler()
+    note over historique : aAnnuler.removeLastOrNull()
+    historique -> ecrire : annuler()
+    ecrire -> editeur : effacer(4)
+    editeur --> ecrire : "toto"
+    note right of editeur : texte = ""
+    note over historique : aRetablir.addLast(ecrire)
+end
+
+' =====================================================================
+group 4. Rétablir : on ré-exécute la commande annulée
+    client -> historique : retablir()
+    note over historique : aRetablir.removeLastOrNull()
+    historique -> ecrire : executer()
+    ecrire -> editeur : inserer("toto")
+    note right of editeur : texte = "toto"
+    note over historique : aAnnuler.addLast(ecrire)
+end
+
+' =====================================================================
+group 5. Effacer : une commande qui MÉMORISE ce qu'elle efface
+    create effacer
+    client -> effacer : <<create>>(editeur, 2)
+    client -> historique : executer(effacer)
+    historique -> effacer : executer()
+    effacer -> editeur : effacer(2)
+    editeur --> effacer : "to"
+    note over effacer : effaces = "to"
+    note right of editeur : texte = "to"
+
+    client -> historique : annuler()
+    historique -> effacer : annuler()
+    effacer -> editeur : inserer("to")
+    note right of editeur : texte = "toto"
+end
+
+' =====================================================================
+group 6. Macro : exécute dans l'ordre, annule dans l'ordre INVERSE
+    create e2
+    client -> e2 : <<create>>(editeur, "!")
+    create majuscules
+    client -> majuscules : <<create>>(editeur)
+    create macro
+    client -> macro : <<create>>(listOf(e2, majuscules))
+
+    client -> historique : executer(macro)
+    historique -> macro : executer()
+    macro -> e2 : executer()
+    e2 -> editeur : inserer("!")
+    note right of editeur : texte = "toto!"
+    macro -> majuscules : executer()
+    majuscules -> editeur : lire texte
+    editeur --> majuscules : "toto!"
+    note over majuscules : avant = "toto!"
+    majuscules -> editeur : texte = "TOTO!"
+    note over historique : aAnnuler.addLast(macro)\n(une seule entrée)
+
+    client -> historique : annuler()
+    historique -> macro : annuler()
+    macro -> majuscules : annuler()
+    majuscules -> editeur : texte = "toto!"
+    macro -> e2 : annuler()
+    e2 -> editeur : effacer(1)
+    editeur --> e2 : "!"
+    note right of editeur : texte = "toto"
+end
+
+note over bouton, editeur
+  Le bouton ne connaît que l'interface Commande.
+  L'éditeur ne connaît ni l'historique ni les commandes.
+  La macro s'annule en UN seul appel, dans l'ordre inverse.
+end note
+
+@enduml

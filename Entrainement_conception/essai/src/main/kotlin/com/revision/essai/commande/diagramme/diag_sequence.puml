@@ -1,0 +1,23 @@
+@startuml
+
+participant "cl:Client" as cl
+participant "dm: Demandeur" as dm
+participant "cmd: Commande1" as cmd
+cl -> cmd ** : <<create>>
+participant "rc: Recepteur" as rc
+
+cl -> dm : setCommande(cmd)
+cl -> dm : declancher()
+dm -> cmd : executer()
+cmd -> rc : opreration(params)
+note right of cmd
+  on met historique empiler des commande
+end note
+
+cl -> dm : annuler()
+dm -> cmd : annuler()
+cmd -> rc : operationInverse()
+
+note right of cmd : le demandeur ne connnait que l'héritage de la commande
+
+@enduml

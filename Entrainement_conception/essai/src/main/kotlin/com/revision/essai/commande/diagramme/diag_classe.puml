@@ -1,0 +1,22 @@
+@startuml
+class Client {}
+
+class Recepteur {}
+interface  Commande <<interface>> {
+}
+
+
+class CommandeConcret1 {}
+class CommandeConcret2 {}
+class Demandeur {}
+
+
+
+Client ...> Recepteur
+Demandeur ---> Commande
+CommandeConcret2 ..> Recepteur
+CommandeConcret1 ....|> Commande
+CommandeConcret2 ....|> Commande
+Client ....> Demandeur
+
+@enduml
