@@ -4,6 +4,7 @@ class Bibliotheque() {
     private var livres : MutableList<Livre> = mutableListOf()
 
     fun ajouter(livre: Livre) {
+        require(trouver(livre.isbn) == null) { "Un livre avec l'ISBN ${livre.isbn} existe déjà" }
         livres.add(livre)
     }
 
@@ -27,7 +28,7 @@ class Bibliotheque() {
         println("emprunt du livre $isbn, ${livre.auteur} effectué avec succès")
     }
 
-    fun disponible() : List<Livre> = livres.filter { it.disponible }
+    fun disponible() : List<Livre> = livres.filter { it.disponible }.sortedBy { it.annee }
 
     fun rendre(isbn: String) {
         val livre = trouver(isbn) ?: throw LivreIntrouvableException(isbn)
