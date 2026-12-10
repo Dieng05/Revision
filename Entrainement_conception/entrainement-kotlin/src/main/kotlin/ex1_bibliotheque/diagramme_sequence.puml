@@ -1,0 +1,33 @@
+@startuml
+title Exercice 1 – emprunter(isbn)
+
+participant "main : Main" as main
+participant "bibliotheque : Bibliotheque" as biblio
+participant "livre : Livre" as livre
+
+activate main
+main -> biblio : emprunter("222")
+activate biblio
+
+biblio -> biblio : trouver("222") : Livre?
+
+alt livre == null
+    biblio --> main : <<exception>> LivreIntrouvableException
+else livre.disponible == false
+    biblio -> livre : disponible ?
+    activate livre
+    livre --> biblio : false
+    deactivate livre
+    biblio --> main : <<exception>> LivreDejaEmprunteException
+else livre disponible
+    biblio -> livre : disponible ?
+    activate livre
+    livre --> biblio : true
+    biblio -> livre : disponible = false
+    deactivate livre
+    biblio --> main
+end
+
+deactivate biblio
+deactivate main
+@enduml

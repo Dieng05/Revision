@@ -1,0 +1,42 @@
+@startuml
+title Exercice 1 – Bibliothèque : diagramme de classes
+
+class Livre <<data>> {
+  + isbn : String {readOnly}
+  + titre : String {readOnly}
+  + auteur : String {readOnly}
+  + annee : Int {readOnly}
+  + disponible : Boolean = true
+}
+
+class Bibliotheque {
+  - livres : MutableMap<String, Livre>
+  + ajouter(livre : Livre)
+  + trouver(isbn : String) : Livre?
+  + livresDe(auteur : String) : List<Livre>
+  + emprunter(isbn : String)
+  + rendre(isbn : String)
+  + disponibles() : List<Livre>
+  + nombreEmpruntes() : Int
+}
+
+class Throwable
+class Exception
+
+class LivreIntrouvableException {
+  + LivreIntrouvableException(isbn : String)
+}
+
+class LivreDejaEmprunteException {
+  + LivreDejaEmprunteException(isbn : String)
+}
+
+Bibliotheque "1" o-- "0..*" Livre : contient >
+
+Throwable <|-- Exception
+Exception <|-- LivreIntrouvableException
+Exception <|-- LivreDejaEmprunteException
+
+Bibliotheque ..> LivreIntrouvableException : <<throws>>
+Bibliotheque ..> LivreDejaEmprunteException : <<throws>>
+@enduml
